@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CNP CATCH 2.1.1 ｜ 星集め忍法帖</title>
+<title>CNP CATCH 2.1.2 ｜ 星集め忍法帖</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{height:100vh;height:100dvh;margin:0;background:radial-gradient(ellipse at center,#283262,#080d26 68%,#050919);color:#fff9ea;font:700 16px/1.45 system-ui,"Hiragino Sans","Noto Sans CJK JP",sans-serif;overflow:hidden;overscroll-behavior:none}
@@ -66,8 +66,8 @@ h2{margin:5px 0 19px;font-size:26px;letter-spacing:3px}
 <canvas width="864" height="1688" id="play"></canvas>
 <section id="home">
 <div id="best"><svg width="29" viewBox="0 0 32 32" fill="#ffd371"><path d="M2 6h6V3h16v3h6c0 8-3 11-8 12q-1 3-4.5 4v4H24v3H8v-3h6.5v-4Q11 21 10 18C5 17 2 14 2 6m3 3q0 5 4 6L8 9m19 0h-3l-1 6q4-1 4-6"/></svg><div><label>BEST</label><b id="bestVal">0</b></div></div>
-<div id="tools"><button class="disk" id="sound" aria-label="効果音"></button><button class="disk" id="help" aria-label="遊び方">?</button></div>
-<svg id="logo" viewBox="0 0 402 180" aria-label="CNP CATCH 2.1.1">
+<div id="tools"><button class="disk" id="sound" aria-label="BGMと効果音"></button><button class="disk" id="help" aria-label="遊び方">?</button></div>
+<svg id="logo" viewBox="0 0 402 180" aria-label="CNP CATCH 2.1.2">
 <defs>
 <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#fff7b0"/><stop offset=".51" stop-color="#ffde60"/><stop offset="1" stop-color="#ff982b"/></linearGradient>
 <path id="C" d="M12 0H64V18H21V53H64V71H12L0 59V12Z"/>
@@ -80,7 +80,7 @@ h2{margin:5px 0 19px;font-size:26px;letter-spacing:3px}
 <use href="#t" stroke="#ffcf69" stroke-width="13"/><use href="#t" stroke="#191433" stroke-width="9"/>
 <use href="#top" x="76" y="10" fill="#fff9e9"/><use href="#btm" x="17" y="88" fill="url(#amber)"/>
 </g>
-<g transform="translate(317 31) rotate(9)"><rect width="59" height="44" rx="8" fill="#df3438" stroke="#1a173c" stroke-width="5"/><rect x="4" y="4" width="51" height="36" rx="5" fill="none" stroke="#ffe1a8"/><text x="29" y="31" text-anchor="middle" fill="white" font-size="17" font-weight="900" font-family="Arial">2.1.1</text></g>
+<g transform="translate(317 31) rotate(9)"><rect width="59" height="44" rx="8" fill="#df3438" stroke="#1a173c" stroke-width="5"/><rect x="4" y="4" width="51" height="36" rx="5" fill="none" stroke="#ffe1a8"/><text x="29" y="31" text-anchor="middle" fill="white" font-size="17" font-weight="900" font-family="Arial">2.1.2</text></g>
 </svg>
 <div id="sub">星集め忍法帖</div>
 <canvas id="hero" width="584" height="520" role="img"></canvas><button id="prev" class="disk arrow" aria-label="前の忍者"></button><button id="next" class="disk arrow" aria-label="次の忍者"></button>
@@ -105,7 +105,56 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('starNinja2.'+k))??d}catch{return d}};
 function write(k,v){try{localStorage.setItem('starNinja2.'+k,JSON.stringify(v));return true}catch{return false}}
 let sound=read('sound',true),ctx,selected=clamp(read('pick',0),0,8),records=read('records',{}),mode='home',g,now=0,keys={},touch=null,low=reduce;
-function audio(){if(!sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch{}}
+function audio(){if(!sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume()}catch{}}
+// Stream the two existing game tracks. Keep their playback positions separate.
+let tracks,playing=null,feverUnavailable=false;
+function makeTrack(file,volume){
+ const media=new Audio(file);
+ media.loop=true;media.preload='auto';
+ if(ctx&&ctx.createMediaElementSource){
+  const source=ctx.createMediaElementSource(media),gain=ctx.createGain();
+  gain.gain.value=volume;source.connect(gain);gain.connect(ctx.destination)
+ }else media.volume=volume;
+ return media
+}
+function stopMusic(){
+ playing=null;
+ if(tracks)for(const m of tracks)m.pause()
+}
+function syncMusic(restart=false){
+ if(!sound||mode!=='run'){stopMusic();return}
+ if(!tracks)tracks=[makeTrack('main2.mp3',.30),makeTrack('fever_bgm.mp3',.35)];
+ const [main,bonus]=tracks;
+ if(restart){
+  stopMusic();feverUnavailable=false;
+  for(const m of tracks){if(m.error)m.load();m.currentTime=0}
+  // Start both players from the same tap for mobile playback permission.
+  bonus.muted=true;
+  bonus.play().then(()=>{
+   if(playing!==bonus){bonus.pause();bonus.currentTime=0}
+   bonus.muted=false
+  }).catch(e=>{bonus.muted=false;if(e.name!=='AbortError')console.warn('Fever preload:',e)})
+ }
+ const active=g.fever>0&&!feverUnavailable?bonus:main;
+ if(playing&&playing!==active)playing.pause();
+ playing=active;active.muted=false;
+ active.play().catch(e=>{
+  if(e.name==='AbortError'||playing!==active)return;
+  console.warn('BGM playback:',e);
+  if(active===bonus){feverUnavailable=true;syncMusic()}
+ })
+}
+function beginFeverMusic(){
+ if(!sound||!tracks)return;
+ tracks[1].currentTime=0;
+ syncMusic()
+}
+document.addEventListener('pointerdown',()=>{
+ if(mode!=='run'||!sound)return;
+ if(ctx&&ctx.state!=='running')ctx.resume();
+ if(playing?.paused)syncMusic()
+});
+
 function sfx(f,d=.1,v=.045,target=f,type='sine',wait=0){
  if(!ctx||!sound)return;let t=ctx.currentTime+wait,o=ctx.createOscillator(),a=ctx.createGain();
  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(target,t+d);a.gain.setValueAtTime(.001,t);a.gain.linearRampToValueAtTime(v,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(ctx.destination);o.start(t);o.stop(t+d+.02)
@@ -415,7 +464,7 @@ function modal(title,label,html,buttons){
  $('overlay').hidden=false;$('panel').innerHTML='<div class="cap">'+label+'</div><h2>'+title+'</h2>'+html;
  for(let [name,fn,extra] of buttons){let b=document.createElement('button');b.className=extra?'minor':'cta';b.textContent=name;b.onclick=fn;$('panel').append(b)}
 }
-function menu(){mode='home';closePanel();$('home').hidden=false;$('match').hidden=true;background(0,true);choose(selected)}
+function menu(){mode='home';stopMusic();closePanel();$('home').hidden=false;$('match').hidden=true;background(0,true);choose(selected)}
 $('scores').onclick=()=>modal('自己ベスト','BEST SCORES',nin.map(([name],i)=>{let r=records[i];return '<div class="row"><img src="'+faces[i].src+'" alt=""><b>'+name+'</b><small>'+(r?'最高 '+r.combo+' コンボ':'未挑戦')+'</small><strong>'+(r?r.score:'—')+'</strong></div>'}).join('')+'<p>このブラウザに記録されます。</p>',[['戻る',closePanel]]);
 $('dress').onclick=()=>modal('忍者の着せ替え','COSTUME','<img width="158" src="'+faces[selected].src+'"><p>'+nin[selected][0]+'の見た目をお手持ちの画像に変更できます。全身の透過PNGがおすすめです。画像はこの端末内で処理します。</p>',[['画像を選ぶ',()=>$('file').click()],['名前の変更　',renameHero,true],['標準に戻す',()=>{setName(originalNames[selected]);changeFace(originals[selected])},true],['　閉じる',closePanel,true]]);
 function setName(value){
@@ -445,10 +494,10 @@ function start(){
  $('home').hidden=true;$('match').hidden=false;
  g={x:216,dir:1,target:216,air:0,step:0,speed:0,t:60,elapsed:0,lv:1,w:0,score:0,combo:0,max:0,fill:0,need:10,fever:0,count:0,cut:0,
  shield:selected===1,stun:0,big:0,inv:0,spawn:.44,num:0,items:[],fx:[],pop:[],ready:1.75,perfect:0,near:0,taken:0,flash:0,shake:0,worldTime:0,clocks:0,last:0};
- background(0);sfx(300,.32,.075,730)
+ background(0);syncMusic(true);sfx(300,.32,.075,730)
 }
 $('start').onclick=start;
-function pause(){if(mode!=='run')return;mode='paused';touch=null;keys={};modal('ひと休み','PAUSED','<img width="128" src="'+faces[selected].src+'"><p>'+nin[selected][0]+' ・ '+nin[selected][1]+'<br>'+nin[selected][2]+'</p><p>残り '+Math.ceil(g.t)+' 秒　'+g.score+' 点</p>',[['つづける',()=>{audio();closePanel();mode='run';g.ready=Math.max(.68,g.ready)}],['タイトルに戻る',menu,true]])}
+function pause(){if(mode!=='run')return;mode='paused';stopMusic();touch=null;keys={};modal('ひと休み','PAUSED','<img width="128" src="'+faces[selected].src+'"><p>'+nin[selected][0]+' ・ '+nin[selected][1]+'<br>'+nin[selected][2]+'</p><p>残り '+Math.ceil(g.t)+' 秒　'+g.score+' 点</p>',[['つづける',()=>{audio();closePanel();mode='run';syncMusic();g.ready=Math.max(.68,g.ready)}],['タイトルに戻る',menu,true]])}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});window.addEventListener('blur',()=>{keys={};touch=null;if(mode==='run')pause()});
 function jump(){if(mode==='run'&&g.air<=0&&g.ready<=0&&g.stun<=0&&g.cut<=0){g.air=.66;sfx(260,.18,.058,840,'triangle');burst(g.x,729,'#fff8df',8)}}
 $('jump').onpointerdown=e=>{e.preventDefault();jump()};$('jump').onclick=e=>{if(!e.detail)jump()};
@@ -490,7 +539,7 @@ function spawn(){
  g.items.push({x,y:142,t,v,wait:danger?.64:0,rot:rnd(-1,1)});
 }
 function fever(){
- g.fill=0;g.need=Math.min(22,g.need+4);g.fever=6;g.cut=.85;g.count++;g.spawn=.05;g.shield=selected===1;g.stun=0;
+ g.fill=0;g.need=Math.min(22,g.need+4);g.fever=6;beginFeverMusic();g.cut=.85;g.count++;g.spawn=.05;g.shield=selected===1;g.stun=0;
  for(let a of g.items){if(['bomb','bolt'].includes(a.t)){a.t='gold';a.wait=0}}
  burst(g.x,670,'#ffd16b',33);sfx(112,.35,.11,48,'triangle');sfx(510,.68,.067,1320,'sine',.14)
 }
@@ -528,13 +577,18 @@ function tick(dt){
  if(!(selected===2&&g.fever>3))g.t-=dt;
  if(g.t<=0){g.t=0;finish();return}
  g.elapsed+=dt;progress();
+ const wasFever=g.fever>0;
  for(let k of ['worldTime','inv','stun','air','big','flash','shake','fever'])g[k]=Math.max(0,g[k]-dt);
+ if(wasFever&&!g.fever)syncMusic();
  if(g.t<10&&Math.ceil(g.t)!==g.last){g.last=Math.ceil(g.t);sfx(230,.08,.059,110,'triangle')}
  let old=g.x,drive=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
- if(drive)g.target=g.x+drive*dt*(selected===0?740:516);
+ if(drive)g.target=g.x+drive*dt*(selected===0?520:390);
  g.target=clamp(g.target,27,405);
- let step=dt*(selected===0?1590:920);if(!g.stun)g.x+=clamp(g.target-g.x,-step,step);
- g.speed=(g.x-old)/dt;if(g.speed!==0)g.dir=Math.sign(g.speed);g.step+=Math.abs(g.x-old)*.023;
+ // Slow the last part of a swipe so landing on a nearby star is easier.
+ const dxToTarget=g.target-g.x,maxSpeed=selected===0?1030:690;
+ const step=dt*(drive?maxSpeed:Math.min(maxSpeed,220+Math.abs(dxToTarget)*14));
+ if(!g.stun)g.x+=clamp(dxToTarget,-step,step);
+ g.speed=(g.x-old)/dt;if(g.speed!==0)g.dir=Math.sign(g.speed);g.step+=Math.min(Math.abs(g.x-old)*.021,dt*12);
  g.spawn-=dt;if(g.spawn<=0){spawn();g.spawn+=g.fever>0?.234:Math.max(.35,.665-g.lv*.021)}
  const s=size(),py=ground-38*s-elevation(),wide=26*s,perfect=Math.abs(g.air-.33)<.094;
  for(let a of g.items){
@@ -555,7 +609,7 @@ function tick(dt){
  for(let a of g.pop){a.y-=dt*93;a.life-=dt}g.pop=g.pop.filter(a=>a.life>0)
 }
 function finish(){
- mode='end';keys={};touch=null;
+ mode='end';stopMusic();keys={};touch=null;
  let r=records[selected]||{score:0,combo:0},best=Math.max(g.score,r.score);
  records[selected]={score:best,combo:Math.max(r.combo,g.max)};
  let saved=write('records',records);
@@ -564,7 +618,7 @@ function finish(){
  sfx(540,.56,.07,1210,'triangle');
  modal(bonuses[rank],g.score>r.score?'NEW BEST !':'RESULT','<div class="rank">'+ranks[rank]+'</div><div class="big">'+g.score+' <span style="font-size:18px">点</span></div><div class="gold">'+nin[selected][0]+' のベスト '+best+' 点</div><div class="stats"><div>最大コンボ<b>'+g.max+'</b></div><div>忍術<b>'+g.count+'回</b></div><div>PERFECT<b>'+g.perfect+'</b></div></div><p>Lv.'+g.lv+'　'+worlds[g.w]+'　／　回避 '+g.near+' 回<br>'+diff+'</p><div class="gold">本日の修行　星を50個集める　'+(daily.n>=50?'達成！':daily.n+' / 50')+'</div>'+(!saved?'<small>端末への記録は保存できませんでした</small>':''),[['もう一度！',start],['忍者を選ぶ',menu,true],['　結果をシェア',share,true]])
 }
-async function share(){const text='CNP CATCH 2.1.1 で'+nin[selected][0]+'と星集め！ '+g.score+'点、最大'+g.max+'コンボ！ #CNPCATCH';
+async function share(){const text='CNP CATCH 2.1.2 で'+nin[selected][0]+'と星集め！ '+g.score+'点、最大'+g.max+'コンボ！ #CNPCATCH';
  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
  window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener,noreferrer')
 }
