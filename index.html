@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CNP CATCH 2.1.2 ｜ 星集め忍法帖</title>
+<title>CNP CATCH 2.1.3 ｜ 星集め忍法帖</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{height:100vh;height:100dvh;margin:0;background:radial-gradient(ellipse at center,#283262,#080d26 68%,#050919);color:#fff9ea;font:700 16px/1.45 system-ui,"Hiragino Sans","Noto Sans CJK JP",sans-serif;overflow:hidden;overscroll-behavior:none}
@@ -41,8 +41,10 @@ button:active{filter:brightness(.76)}button:focus-visible{outline:3px solid #64f
 #pause{position:absolute;right:15px;top:16px}
 #zone{position:absolute;bottom:0;left:0;width:100%;height:100%;touch-action:none}
 #jump{position:absolute;bottom:14px;right:18px;width:105px;height:61px;border-radius:16px;font-size:16px;letter-spacing:1px}
-#pad{position:absolute;bottom:11px;left:15px;width:276px;height:65px;display:flex;justify-content:space-between;align-items:center;padding:0 17px;background:#161d44;border-radius:17px;border:1px solid #6974a0;color:#f1e7d9;font-size:15px;pointer-events:none}
-#pad svg{color:#ffcf71}
+#pad{position:absolute;bottom:11px;left:15px;width:276px;height:65px;display:flex;gap:10px;touch-action:none}
+#pad button{flex:1;display:flex;justify-content:center;align-items:center;gap:7px;background:linear-gradient(#293462,#161d44);border-radius:16px;border:1px solid #8997c6;box-shadow:inset 0 -4px #0e1334;font-size:18px;touch-action:none}
+#pad svg{color:#ffcf71;pointer-events:none}
+#pad button.held{background:#614628;border-color:#ffcf71;box-shadow:inset 0 3px #382619;color:#fff4d5;filter:none}
 .veil{z-index:5;background:#050928bc;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
 .panel{position:relative;width:390px;padding:31px 23px 22px;background:linear-gradient(150deg,#252850,#11163a 65%);border:1.5px solid #ffe1a1;border-radius:24px;text-align:center;box-shadow:inset 0 0 0 5px #101338,0 10px 40px #040816}
 h2{margin:5px 0 19px;font-size:26px;letter-spacing:3px}
@@ -67,7 +69,7 @@ h2{margin:5px 0 19px;font-size:26px;letter-spacing:3px}
 <section id="home">
 <div id="best"><svg width="29" viewBox="0 0 32 32" fill="#ffd371"><path d="M2 6h6V3h16v3h6c0 8-3 11-8 12q-1 3-4.5 4v4H24v3H8v-3h6.5v-4Q11 21 10 18C5 17 2 14 2 6m3 3q0 5 4 6L8 9m19 0h-3l-1 6q4-1 4-6"/></svg><div><label>BEST</label><b id="bestVal">0</b></div></div>
 <div id="tools"><button class="disk" id="sound" aria-label="BGMと効果音"></button><button class="disk" id="help" aria-label="遊び方">?</button></div>
-<svg id="logo" viewBox="0 0 402 180" aria-label="CNP CATCH 2.1.2">
+<svg id="logo" viewBox="0 0 402 180" aria-label="CNP CATCH 2.1.3">
 <defs>
 <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#fff7b0"/><stop offset=".51" stop-color="#ffde60"/><stop offset="1" stop-color="#ff982b"/></linearGradient>
 <path id="C" d="M12 0H64V18H21V53H64V71H12L0 59V12Z"/>
@@ -80,7 +82,7 @@ h2{margin:5px 0 19px;font-size:26px;letter-spacing:3px}
 <use href="#t" stroke="#ffcf69" stroke-width="13"/><use href="#t" stroke="#191433" stroke-width="9"/>
 <use href="#top" x="76" y="10" fill="#fff9e9"/><use href="#btm" x="17" y="88" fill="url(#amber)"/>
 </g>
-<g transform="translate(317 31) rotate(9)"><rect width="59" height="44" rx="8" fill="#df3438" stroke="#1a173c" stroke-width="5"/><rect x="4" y="4" width="51" height="36" rx="5" fill="none" stroke="#ffe1a8"/><text x="29" y="31" text-anchor="middle" fill="white" font-size="17" font-weight="900" font-family="Arial">2.1.2</text></g>
+<g transform="translate(317 31) rotate(9)"><rect width="59" height="44" rx="8" fill="#df3438" stroke="#1a173c" stroke-width="5"/><rect x="4" y="4" width="51" height="36" rx="5" fill="none" stroke="#ffe1a8"/><text x="29" y="31" text-anchor="middle" fill="white" font-size="17" font-weight="900" font-family="Arial">2.1.3</text></g>
 </svg>
 <div id="sub">星集め忍法帖</div>
 <canvas id="hero" width="584" height="520" role="img"></canvas><button id="prev" class="disk arrow" aria-label="前の忍者"></button><button id="next" class="disk arrow" aria-label="次の忍者"></button>
@@ -88,7 +90,7 @@ h2{margin:5px 0 19px;font-size:26px;letter-spacing:3px}
 <button class="cta" id="start"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 2Q4 0 7 2L22 11Q23 12 22 13L7 22Q4 24 4 22Z"/></svg>スタート</button>
 <div id="links"><button id="scores">自己ベスト</button><i></i><button id="dress">忍者の着せ替え</button></div></div>
 </section>
-<section id="match" hidden><div id="zone"></div><div id="pad"></div><button id="jump" class="cta">ジャンプ</button><button id="pause" class="disk" aria-label="一時停止"></button></section>
+<section id="match" hidden><div id="zone"></div><div id="pad"><button id="goLeft" aria-label="左に移動"></button><button id="goRight" aria-label="右に移動"></button></div><button id="jump" class="cta">ジャンプ</button><button id="pause" class="disk" aria-label="一時停止"></button></section>
 <div id="overlay" class="veil" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <input type="file" accept="image/png,image/jpeg,image/webp" id="file">
 </main></div>
@@ -99,7 +101,7 @@ function fit(){let f=$('frame');$('app').style.transform='scale('+Math.min(f.cli
 new ResizeObserver(fit).observe($('frame'));fit();
 const icon=(d,w=24)=>'<svg width="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="'+d+'"/></svg>';
 const left=icon('M15 5L8 12L15 19'),right=icon('M9 5L16 12L9 19');
-$('prev').innerHTML=left;$('next').innerHTML=right;$('pad').innerHTML=left+'左右にスライド'+right;
+$('prev').innerHTML=left;$('next').innerHTML=right;$('goLeft').innerHTML=left+'左';$('goRight').innerHTML='右'+right;
 $('pause').innerHTML=icon('M8 5v14M16 5v14');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('starNinja2.'+k))??d}catch{return d}};
@@ -477,7 +479,7 @@ function renameHero(){
 function changeFace(url){faces[selected].src=url;let ok=write('portrait'+selected,url);choose(selected);closePanel();if(!ok)modal('この回のみ反映','COSTUME','<p>保存できなかったため、今回だけ着せ替えます。</p>',[['戻る',closePanel]])}
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';let url=URL.createObjectURL(f);try{let im=new Image();im.src=url;await im.decode();let a=document.createElement('canvas');a.width=a.height=480;let s=480/Math.max(im.width,im.height);a.getContext('2d').drawImage(im,(480-im.width*s)/2,(480-im.height*s)/2,im.width*s,im.height*s);changeFace(a.toDataURL('image/webp',.89))}catch{modal('読み込めません','COSTUME','<p>別のPNGかJPEGをお試しください。</p>',[['戻る',closePanel]])}finally{URL.revokeObjectURL(url)}};
 $('help').onclick=()=>{let rows=[
-['M2 12H22M7 7L2 12L7 17M17 7L22 12L17 17','60秒で星を集めよう','左右になぞって移動。PCは矢印キー。白は1点、青は2点、金は5点！'],
+['M2 12H22M7 7L2 12L7 17M17 7L22 12L17 17','60秒で星を集めよう','左右ボタンは押す間だけ移動。画面をなぞってもOK。PCは矢印キー。白は1点、青は2点、金は5点！'],
 ['M12 21V3M5 10L12 3L19 10','ジャンプの頂点で得点2倍','上にスワイプかジャンプボタン、PCはスペース。頂点で取ると PERFECT！'],
 ['M2 6H22V18H2ZM6 3V21M18 3V21','巻物が満ちれば忍術発動','最初は星10個で発動。6秒間、金の星が降り注ぐ！ 得点は2.5倍。'],
 ['M12 3L22 21H2ZM12 10V14M12 17V17.2','爆弾と雷はよけよう','爆弾は10点マイナス、雷は短時間しびれる。ギリギリで避けると3点！'],
@@ -490,27 +492,81 @@ const bonuses=['星拾い見習い','星の達人','空の旅人','忍術の名�
 const ranks=['D','C','B','A','S','SS','SSS'],threshold=[0,45,100,185,290,450,650];
 const day=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
 function start(){
- audio();closePanel();keys={};touch=null;mode='run';
+ audio();closePanel();keys={};releaseMove();mode='run';
  $('home').hidden=true;$('match').hidden=false;
- g={x:216,dir:1,target:216,air:0,step:0,speed:0,t:60,elapsed:0,lv:1,w:0,score:0,combo:0,max:0,fill:0,need:10,fever:0,count:0,cut:0,
+ g={x:216,dir:1,air:0,step:0,speed:0,t:60,elapsed:0,lv:1,w:0,score:0,combo:0,max:0,fill:0,need:10,fever:0,count:0,cut:0,
  shield:selected===1,stun:0,big:0,inv:0,spawn:.44,num:0,items:[],fx:[],pop:[],ready:1.75,perfect:0,near:0,taken:0,flash:0,shake:0,worldTime:0,clocks:0,last:0};
  background(0);syncMusic(true);sfx(300,.32,.075,730)
 }
 $('start').onclick=start;
-function pause(){if(mode!=='run')return;mode='paused';stopMusic();touch=null;keys={};modal('ひと休み','PAUSED','<img width="128" src="'+faces[selected].src+'"><p>'+nin[selected][0]+' ・ '+nin[selected][1]+'<br>'+nin[selected][2]+'</p><p>残り '+Math.ceil(g.t)+' 秒　'+g.score+' 点</p>',[['つづける',()=>{audio();closePanel();mode='run';syncMusic();g.ready=Math.max(.68,g.ready)}],['タイトルに戻る',menu,true]])}
-$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});window.addEventListener('blur',()=>{keys={};touch=null;if(mode==='run')pause()});
+function pause(){if(mode!=='run')return;mode='paused';stopMusic();releaseMove();keys={};modal('ひと休み','PAUSED','<img width="128" src="'+faces[selected].src+'"><p>'+nin[selected][0]+' ・ '+nin[selected][1]+'<br>'+nin[selected][2]+'</p><p>残り '+Math.ceil(g.t)+' 秒　'+g.score+' 点</p>',[['つづける',()=>{audio();closePanel();mode='run';syncMusic();g.ready=Math.max(.68,g.ready)}],['タイトルに戻る',menu,true]])}
+$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});window.addEventListener('blur',()=>{keys={};releaseMove();if(mode==='run')pause()});
 function jump(){if(mode==='run'&&g.air<=0&&g.ready<=0&&g.stun<=0&&g.cut<=0){g.air=.66;sfx(260,.18,.058,840,'triangle');burst(g.x,729,'#fff8df',8)}}
 $('jump').onpointerdown=e=>{e.preventDefault();jump()};$('jump').onclick=e=>{if(!e.detail)jump()};
 function pos(e){let b=$('app').getBoundingClientRect();return [(e.clientX-b.left)*432/b.width,(e.clientY-b.top)*844/b.height]}
-const zone=$('zone');
-zone.onpointerdown=e=>{if(mode!=='run'||touch)return;let [x,y]=pos(e);zone.setPointerCapture(e.pointerId);
- let pad=y>746&&x<299;touch={id:e.pointerId,x,y,pad,tap:Math.abs(x-g.x)<42&&y>615&&y<746};
- if(!touch.tap)g.target=pad?(x-21)*1.53:x};
-zone.onpointermove=e=>{if(!touch||e.pointerId!==touch.id)return;let [x,y]=pos(e);if(touch.y-y>36&&!touch.did){touch.did=true;jump()}
- if(Math.abs(touch.x-x)>7)touch.tap=false;
- if(!touch.tap)g.target=touch.pad?(x-21)*1.53:x};
-zone.onpointerup=e=>{if(touch?.id===e.pointerId){if(touch.tap&&!touch.did)jump();touch=null}};
-zone.onpointercancel=()=>touch=null;
+const zone=$('zone'),pad=$('pad');
+function canMove(){return mode==='run'&&!g.ready&&!g.cut&&!g.stun}
+function moveBy(dx,seconds){
+ const old=g.x;
+ g.x=clamp(old+dx,27,405);
+ const distance=g.x-old;
+ g.speed=distance/Math.max(.001,seconds);
+ if(distance)g.dir=Math.sign(distance);
+ g.step+=Math.min(Math.abs(distance)*.021,seconds*12)
+}
+function releaseMove(){
+ touch=null;
+ if(g)g.speed=0;
+ $('goLeft').classList.remove('held');$('goRight').classList.remove('held')
+}
+function moveHeld(ms){
+ if(!touch?.button)return;
+ const elapsed=clamp(ms-touch.since,0,120)/1000;
+ touch.since=Math.max(ms,touch.since);
+ if(elapsed>0&&canMove())moveBy(touch.direction*elapsed*(selected===0?520:390),elapsed)
+}
+function setDirection(direction){
+ touch.direction=direction;
+ $('goLeft').classList.toggle('held',direction<0);
+ $('goRight').classList.toggle('held',direction>0)
+}
+pad.onpointerdown=e=>{
+ if(mode!=='run'||touch||e.button!==0||e.target===pad)return;
+ e.preventDefault();pad.setPointerCapture(e.pointerId);
+ touch={id:e.pointerId,button:true,since:performance.now()};
+ setDirection(e.target.id==='goLeft'?-1:1)
+};
+pad.onpointermove=e=>{
+ if(!touch?.button||touch.id!==e.pointerId)return;
+ const [x,y]=pos(e);
+ moveHeld(performance.now());
+ if(y<752||y>844||x<0||x>302){releaseMove();return}
+ setDirection(x<148?-1:x>158?1:0)
+};
+zone.onpointerdown=e=>{
+ if(mode!=='run'||touch||e.button!==0)return;
+ const [x,y]=pos(e);zone.setPointerCapture(e.pointerId);
+ touch={id:e.pointerId,x,y,lastX:x,since:performance.now(),tap:Math.abs(x-g.x)<42&&y>615&&y<746}
+};
+zone.onpointermove=e=>{
+ if(!touch||touch.button||touch.id!==e.pointerId)return;
+ const [x,y]=pos(e),ms=performance.now();
+ if(touch.y-y>36&&!touch.did){touch.did=true;jump()}
+ if(Math.abs(touch.x-x)>4){touch.drag=true;touch.tap=false}
+ // Apply only the finger displacement. There is no destination left after a release.
+ if(touch.drag&&canMove())moveBy(x-touch.lastX,clamp(ms-touch.since,4,60)/1000);
+ if(touch.drag||!canMove()){touch.lastX=x;touch.since=ms}
+};
+for(const el of [zone,pad]){
+ el.onpointerup=e=>{
+  if(touch?.id!==e.pointerId)return;
+  if(touch.button)moveHeld(performance.now());
+  else if(touch.tap&&!touch.did)jump();
+  releaseMove()
+ };
+ el.onpointercancel=el.onlostpointercapture=e=>{if(touch?.id===e.pointerId)releaseMove()};
+ el.oncontextmenu=e=>e.preventDefault()
+}
 document.addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){if(mode==='run')pause();else if(mode==='paused')$('panel').querySelector('button').click();else if(mode==='home')closePanel();return}
  if(mode==='home'&&$('overlay').hidden){if(e.key==='ArrowLeft')pick(selected-1);if(e.key==='ArrowRight')pick(selected+1);if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON')start();return}
@@ -581,14 +637,10 @@ function tick(dt){
  for(let k of ['worldTime','inv','stun','air','big','flash','shake','fever'])g[k]=Math.max(0,g[k]-dt);
  if(wasFever&&!g.fever)syncMusic();
  if(g.t<10&&Math.ceil(g.t)!==g.last){g.last=Math.ceil(g.t);sfx(230,.08,.059,110,'triangle')}
- let old=g.x,drive=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
- if(drive)g.target=g.x+drive*dt*(selected===0?520:390);
- g.target=clamp(g.target,27,405);
- // Slow the last part of a swipe so landing on a nearby star is easier.
- const dxToTarget=g.target-g.x,maxSpeed=selected===0?1030:690;
- const step=dt*(drive?maxSpeed:Math.min(maxSpeed,220+Math.abs(dxToTarget)*14));
- if(!g.stun)g.x+=clamp(dxToTarget,-step,step);
- g.speed=(g.x-old)/dt;if(g.speed!==0)g.dir=Math.sign(g.speed);g.step+=Math.min(Math.abs(g.x-old)*.021,dt*12);
+ const drive=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
+ if(g.stun)g.speed=0;
+ else if(!touch&&drive)moveBy(drive*dt*(selected===0?520:390),dt);
+ else if(!touch||(!touch.button&&performance.now()-touch.since>36))g.speed=0;
  g.spawn-=dt;if(g.spawn<=0){spawn();g.spawn+=g.fever>0?.234:Math.max(.35,.665-g.lv*.021)}
  const s=size(),py=ground-38*s-elevation(),wide=26*s,perfect=Math.abs(g.air-.33)<.094;
  for(let a of g.items){
@@ -609,7 +661,7 @@ function tick(dt){
  for(let a of g.pop){a.y-=dt*93;a.life-=dt}g.pop=g.pop.filter(a=>a.life>0)
 }
 function finish(){
- mode='end';stopMusic();keys={};touch=null;
+ mode='end';stopMusic();keys={};releaseMove();
  let r=records[selected]||{score:0,combo:0},best=Math.max(g.score,r.score);
  records[selected]={score:best,combo:Math.max(r.combo,g.max)};
  let saved=write('records',records);
@@ -618,7 +670,7 @@ function finish(){
  sfx(540,.56,.07,1210,'triangle');
  modal(bonuses[rank],g.score>r.score?'NEW BEST !':'RESULT','<div class="rank">'+ranks[rank]+'</div><div class="big">'+g.score+' <span style="font-size:18px">点</span></div><div class="gold">'+nin[selected][0]+' のベスト '+best+' 点</div><div class="stats"><div>最大コンボ<b>'+g.max+'</b></div><div>忍術<b>'+g.count+'回</b></div><div>PERFECT<b>'+g.perfect+'</b></div></div><p>Lv.'+g.lv+'　'+worlds[g.w]+'　／　回避 '+g.near+' 回<br>'+diff+'</p><div class="gold">本日の修行　星を50個集める　'+(daily.n>=50?'達成！':daily.n+' / 50')+'</div>'+(!saved?'<small>端末への記録は保存できませんでした</small>':''),[['もう一度！',start],['忍者を選ぶ',menu,true],['　結果をシェア',share,true]])
 }
-async function share(){const text='CNP CATCH 2.1.2 で'+nin[selected][0]+'と星集め！ '+g.score+'点、最大'+g.max+'コンボ！ #CNPCATCH';
+async function share(){const text='CNP CATCH 2.1.3 で'+nin[selected][0]+'と星集め！ '+g.score+'点、最大'+g.max+'コンボ！ #CNPCATCH';
  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
  window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener,noreferrer')
 }
@@ -700,7 +752,7 @@ function draw(){
  if(g.worldTime>0){c.globalAlpha=Math.min(1,g.worldTime*2);txt(worlds[g.w],216,191,28,'#ffecac','center',6);c.globalAlpha=1}
  if(g.ready>0){
  rect(29,298,374,149,'#101538e8',20);txt(g.elapsed>0?'再開！':'星を集めよう！',216,338,29,'#ffe18f');
- txt('横になぞって移動 ・ 上にスワイプでジャンプ',216,385,15);
+ txt('左右ボタンで移動 ・ 離すとストップ',216,385,15);
  txt('爆弾と雷はよけよう',216,417,16,'#ffb09d')
  }
  if(g.cut>0){
@@ -714,6 +766,7 @@ let lastFrame=0,slowFrames=0;
 function frame(ms){
  let dt=Math.min(.12,(ms-lastFrame)/1000);lastFrame=ms;
  if(mode==='run'){
+ moveHeld(performance.now());
  if(dt>.032)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);if(slowFrames>=14)low=true;
  while(dt>0&&mode==='run'){let d=Math.min(dt,1/90);tick(d);dt-=d}
  }
